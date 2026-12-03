@@ -1,0 +1,57 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      NODE_ENV: test
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_NAME: fleet_maintenance_test
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      RUN_INTEGRATION_TESTS: "1"
+      TEST_DB_NAME: fleet_maintenance_test
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: fleet_maintenance_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fleet_maintenance_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    defaults:
+      run:
+        working-directory: fleet-maintenance-api
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: fleet-maintenance-api/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply database migrations
+        run: npm run migrate
+
+      - name: Run unit and integration tests
+        run: npm test
+
+      - name: Run lint
+        run: npm run lint
