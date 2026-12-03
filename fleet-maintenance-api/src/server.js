@@ -5,10 +5,6 @@ import env from "./config/env.js";
 
 const server = http.createServer(app);
 
-server.listen(env.port, () => {
-  console.log(`Fleet Maintenance API listening on port ${env.port}`);
-});
-
 async function shutdown(signal) {
   console.log(`${signal} received; shutting down`);
   server.close(async (error) => {
@@ -28,3 +24,25 @@ async function shutdown(signal) {
 
 process.on("SIGINT", () => shutdown("SIGINT"));
 process.on("SIGTERM", () => shutdown("SIGTERM"));
+
+async function startServer() {
+  try {
+    await pool.query("SELECT 1");
+  } catch (error) {
+    console.error("PostgreSQL connection failed:", error);
+    try {
+      await pool.end();
+    } catch (poolError) {
+      console.error("PostgreSQL pool shutdown failed:", poolError);
+    }
+    process.exitCode = 1;
+    return;
+  }
+
+  console.log("PostgreSQL connection successful.");
+  server.listen(env.port, () => {
+    console.log(`Fleet Maintenance API listening on port ${env.port}`);
+  });
+}
+
+startServer();

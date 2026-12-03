@@ -99,7 +99,7 @@ ema.sql` is a baseline derived from the prior README diagram, not a verified cop
    npm start
    ```
 
-   `npm run dev` starts nodemon. Health check: `GET http://localhost:3000/health`.
+   `npm run dev` starts nodemon. Startup checks PostgreSQL with `SELECT 1`, logs a successful connection before listening, and exits with a logged error if the database is unavailable. Health check: `GET http://localhost:3000/health`.
 
 5. Run unit tests with `npm test` and lint with `npm run lint`. Integration tests use only `fleet_maintenance_test` and are opt-in locally:
 
